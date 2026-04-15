@@ -1,0 +1,56 @@
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# Visual Studio files
+.vs/
+*.user
+*.userosscache
+*.sln.docstates
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.*~
+project.lock.json
+.DS_Store
+
+# User-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.v11.suo
+*.v12.suo
+*.v14.suo
+
+# Test results
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+
+# Secrets / Config
+.env
+appsettings.Development.json
+secrets.json
+
+# Data files (Do NOT commit FSI extracts)
+*.parquet
+*.csv
+*.tsv
+*.xlsx
+*.db
+*.sqlite
