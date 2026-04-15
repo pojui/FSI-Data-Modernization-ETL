@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 
-namespace Db2ToParquet;
+namespace FsiDataModernizationEtl;
 
 public class Program
 {
@@ -131,10 +131,10 @@ public class Program
 
     private static void ShowUsage()
     {
-        Console.WriteLine("Db2ToParquet - Convert DB2 data to Parquet format via ODBC");
+        Console.WriteLine("FSI Data Modernization ETL - Extract Legacy DB to Parquet");
         Console.WriteLine();
         Console.WriteLine("Usage:");
-        Console.WriteLine("  Db2ToParquet.exe <OdbcDsn> <SqlQueryFilePath> <OutputParquetPath> [Options]");
+        Console.WriteLine("  FsiDataModernizationEtl.exe <OdbcDsn> <SqlQueryFilePath> <OutputParquetPath> [Options]");
         Console.WriteLine();
         Console.WriteLine("Required Arguments:");
         Console.WriteLine("  OdbcDsn            ODBC Data Source Name for DB2 connection");

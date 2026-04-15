@@ -2,7 +2,7 @@ using System;
 using System.Data;
 using ParquetSharp;
 
-namespace Db2ToParquet;
+namespace FsiDataModernizationEtl;
 
 public enum ParquetDataType
 {

@@ -5,8 +5,8 @@
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <RootNamespace>Db2ToParquet</RootNamespace>
-    <AssemblyName>Db2ToParquet</AssemblyName>
+    <RootNamespace>FsiDataModernizationEtl</RootNamespace>
+    <AssemblyName>FsiDataModernizationEtl</AssemblyName>
   </PropertyGroup>
 
   <ItemGroup>

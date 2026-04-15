@@ -4,7 +4,7 @@ using System.Data.Odbc;
 using System.IO;
 using ParquetSharp;
 
-namespace Db2ToParquet;
+namespace FsiDataModernizationEtl;
 
 public class ParquetExporter
 {

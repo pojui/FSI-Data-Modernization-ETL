@@ -1,108 +1,108 @@
-# DB2 to Parquet Converter
+# FSI Data Modernization ETL
 
-.NET 8 命令列工具，透過 ODBC 將 DB2 資料轉換為 Parquet 格式（Zstd 壓縮）。
+A high-performance .NET 8 command-line tool designed for **Financial Services Industry (FSI)** environments to modernize legacy relational databases (e.g., DB2, Oracle, MS SQL) by extracting data into columnar **Parquet** format.
 
-## 功能特色
+This utility serves as the critical "Extraction" worker component in a modern **AWS Data Lake** architecture, enabling on-premises data to be efficiently compressed, uploaded to Amazon S3, and immediately queryable via Amazon Athena / AWS Glue.
 
-- 使用 **ParquetSharp** 高效能寫入 Parquet
-- **Zstd 壓縮**（可調整壓縮等級 1-22）
-- 批次處理大量資料
-- 進度回報
-- 完整錯誤處理
+## 🏗️ AWS Data Lake Architecture
 
-## 安裝
+```mermaid
+graph TD
+    subgraph "On-Premises / Corporate Data Center"
+        A[(Legacy DB2/Mainframe)] 
+        B[ETL Worker Server]
+        A -->|ODBC Connection| B
+    end
+    
+    subgraph "AWS FSI Cloud"
+        C[(Amazon S3 Data Lake)]
+        D[AWS Glue Data Catalog]
+        E[Amazon Athena]
+        
+        B -.->|Upload Parquet| C
+        C -->|Schema Crawl| D
+        D -->|Metadata| E
+        C -->|Standard SQL| E
+    end
+
+    style A fill:#007D8C,stroke:#000,color:#fff
+    style B fill:#333333,stroke:#000,color:#fff
+    style C fill:#3F8624,stroke:#000,color:#fff
+    style D fill:#693CC5,stroke:#000,color:#fff
+    style E fill:#693CC5,stroke:#000,color:#fff
+```
+
+## ✨ Key Features & Cloud Optimization
+
+- **High-Performance Parquet Generation**: Utilizes `ParquetSharp` to directly map ADO.NET DataReaders to columnar structures.
+- **Zstd Compression Optimization**: Configurable Zstd compression (levels 1-22) significantly reduces Amazon S3 storage costs and accelerates network transfer times.
+- **Batched Processing**: Strictly bounds memory consumption making it ideal for containerized execution in **AWS Fargate** or **AWS Batch**.
+- **Dynamic Schema Inference**: Automatically maps legacy RDBMS data types to Parquet native types (e.g., mapping `DECIMAL` to optimal double/bytearrays to prevent precision loss).
+
+## 🚀 Installation & Build
+
+Build the project using the .NET 8 SDK:
 
 ```bash
 dotnet build -c Release
 ```
 
-### 獨立部署（不需安裝 .NET Runtime）
+### Self-Contained Deployment (No .NET Runtime Required)
+
+For legacy worker nodes where installing the .NET runtime is impossible, compile a single executable binary:
 
 ```bash
-# Windows x64 獨立部署（單一檔案）
-dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
-
-# 含壓縮（更小的檔案大小）
+# Windows x64 (Single Executable)
 dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true
+
+# Linux x64 (For AWS Fargate / EC2)
+dotnet publish -c Release -r linux-x64 --self-contained true -p:PublishSingleFile=true
 ```
 
-輸出位置：`bin\Release\net8.0\win-x64\publish\Db2ToParquet.exe`
+## 🛠️ Usage Example
 
-| 平台 | Runtime Identifier |
-|------|---------------------|
-| Windows 64-bit | `win-x64` |
-| Windows 32-bit | `win-x86` |
-| Linux 64-bit | `linux-x64` |
-| macOS Intel | `osx-x64` |
-| macOS Apple Silicon | `osx-arm64` |
-
-## 使用方式
+Execute the ETL process to generate standard `.parquet` files:
 
 ```bash
-Db2ToParquet.exe <OdbcDsn> <SqlQueryFilePath> <OutputParquetPath> [Options]
+FsiDataModernizationEtl.exe <OdbcDsn> <SqlQueryFilePath> <OutputParquetPath> [Options]
 ```
 
-### 必要參數
+### Required Parameters
+| Parameter | Description |
+|-----------|-------------|
+| `OdbcDsn` | System ODBC Data Source Name (DSN) for the legacy database |
+| `SqlQueryFilePath` | Absolute/relative path to the SQL query to execute |
+| `OutputParquetPath` | Target path where the compressed Parquet file will be saved |
 
-| 參數 | 說明 |
-|------|------|
-| OdbcDsn | ODBC 資料來源名稱 |
-| SqlQueryFilePath | SQL 查詢檔案路徑 |
-| OutputParquetPath | 輸出 Parquet 檔案路徑 |
+### Advanced Options (Cloud Cost Management)
+| Parameter | Default | AWS Impact |
+|-----------|---------|------------|
+| `RowsPerBatch=N` | 10000 | Controls Memory footprint constraint for ECS Task Sizing. |
+| `CompressionLevel=N` | 3 | Zstd level (1-22). Higher compression = Lower S3 storage / Higher CPU. |
+| `ProgressReportPeriod=N`| 10000 | stdout intervals for CloudWatch logging aggregation. |
 
-### 選用參數
-
-| 參數 | 預設值 | 說明 |
-|------|--------|------|
-| RowsPerBatch | 10000 | 每批次處理的資料列數 |
-| CompressionLevel | 3 | Zstd 壓縮等級（1-22） |
-| ProgressReportPeriod | 10000 | 每隔幾筆資料回報進度 |
-
-### 範例
-
+**Example:**
 ```bash
-# 基本用法
-Db2ToParquet.exe MyDB2DSN query.sql output.parquet
-
-# 自訂批次大小和壓縮等級
-Db2ToParquet.exe MyDB2DSN query.sql output.parquet RowsPerBatch=5000 CompressionLevel=5
+FsiDataModernizationEtl.exe "FSI_CORE_ODBC" query.sql output.parquet RowsPerBatch=25000 CompressionLevel=5
 ```
 
-## 支援的資料型別
+## 🔄 Schema Type Mapping Strategy
 
-| DB2/ODBC 型別 | Parquet 型別 |
-|--------------|--------------|
-| VARCHAR, CHAR | String |
-| INTEGER, SMALLINT | Int32 |
-| BIGINT | Int64 |
-| DECIMAL, NUMERIC | Double |
-| DATE, TIMESTAMP | Timestamp |
-| BLOB | ByteArray |
+Consistent type-mapping is critical for AWS Glue Crawlers. This tool natively handles standard legacy types:
 
-## 回傳碼
+| Legacy DB / ODBC Type | Parquet Logical Type | Athena Compatibility |
+|---------------------|----------------------|----------------------|
+| `VARCHAR`, `CHAR` | `String` | `string` |
+| `INTEGER`, `SMALLINT`| `Int32` | `int` |
+| `BIGINT` | `Int64` | `bigint` |
+| `DECIMAL`, `NUMERIC` | `Double` | `double` |
+| `DATE`, `TIMESTAMP` | `Timestamp (Micros)` | `timestamp` |
+| `BLOB` | `ByteArray` | `binary` |
 
-| 代碼 | 說明 |
-|------|------|
-| 0 | 成功 |
-| -1 | 參數不足 |
-| -2 | SQL 查詢檔案不存在 |
-| -3 | ODBC 連線失敗 |
-| -4 | SQL 執行失敗 |
-| -5 | Parquet 寫入失敗 |
-| -6 | 參數解析失敗 |
+## 🛡️ FSI Security & Compliance
+- **No Credentials Stored**: Connects strictly via System DSN configurations to abstract IAM/Authentication away from the application code.
+- **Read-Only Operation**: This is an extraction tool designed to run in a Least-Privilege environment.
 
-## 專案結構
-
-```
-├── Db2ToParquet.csproj   # 專案檔
-├── Program.cs            # 主程式、CLI 參數解析
-├── ParquetExporter.cs    # 核心轉換邏輯
-├── ColumnMapper.cs       # 型別對應
-├── Usage.txt             # 使用說明
-└── README.md             # 本文件
-```
-
-## 相依套件
-
-- [ParquetSharp](https://github.com/G-Research/ParquetSharp) v16.1.0
-- System.Data.Odbc v8.0.1
+## 📦 Dependencies
+- [ParquetSharp](https://github.com/G-Research/ParquetSharp) v16.1.0 (Apache 2.0)
+- System.Data.Odbc v8.0.1 (MIT)

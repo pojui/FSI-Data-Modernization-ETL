@@ -2,7 +2,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 
-namespace Db2ToParquet;
+namespace FsiDataModernizationEtl;
 
 public class Logger : IDisposable
 {
@@ -23,7 +23,7 @@ public class Logger : IDisposable
         _stopwatch = Stopwatch.StartNew();
         
         Log("========================================");
-        Log($"Db2ToParquet Started at {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+        Log($"FsiDataModernizationEtl Started at {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
         Log("========================================");
     }
 
